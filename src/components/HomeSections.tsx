@@ -25,26 +25,38 @@ import {
   getTranslatedCategory,
   getTranslatedPropertyLabel,
 } from '../i18n/translations';
-import { ServiceCategory, ServiceItem } from '../types/sanad';
+import { AuthSession, ServiceCategory, ServiceItem } from '../types/sanad';
 import { ResilientImage } from './ResilientImage';
 import { ServiceIcon } from './ServiceIcon';
 
 interface HeroSectionProps {
+  currentUser: AuthSession | null;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   onSearchSubmit: () => void;
   onOpenBooking: (serviceId?: string) => void;
-  onOpenPortal: () => void;
+  onOpenAcceptJob: () => void;
+  onOpenSignIn: () => void;
+  onOpenCreateAccount: () => void;
+  onOpenDashboard: () => void;
+  onLogout: () => void;
 }
 
 export function HeroSection({
+  currentUser,
   searchQuery,
   onSearchChange,
   onSearchSubmit,
   onOpenBooking,
-  onOpenPortal,
+  onOpenAcceptJob,
+  onOpenSignIn,
+  onOpenCreateAccount,
+  onOpenDashboard,
+  onLogout,
 }: HeroSectionProps) {
   const { t, dir } = useLanguage();
+  const canBook = !currentUser || currentUser.role === 'customer';
+  const canAcceptJob = !currentUser || currentUser.role === 'professional';
 
   const handleFormSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -117,42 +129,97 @@ export function HeroSection({
               </button>
             </form>
 
-            {/* Primary CTA & Demo Portal Link */}
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => onOpenBooking()}
-                className="group inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] rounded-xl shadow-sm hover:shadow-md transition-all duration-150 cursor-pointer whitespace-nowrap"
-              >
-                <span>{t.hero.bookService}</span>
-                <ArrowRight
-                  className={`w-4 h-4 transition-transform duration-150 ${
-                    dir === 'rtl'
-                      ? 'rotate-180 group-hover:-translate-x-0.5'
-                      : 'group-hover:translate-x-0.5'
-                  }`}
-                  aria-hidden="true"
-                />
-              </button>
+            {/* Primary CTA & Auth / Dashboard Links */}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              {canBook && (
+                <button
+                  type="button"
+                  onClick={() => onOpenBooking()}
+                  className="group inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] rounded-xl shadow-sm hover:shadow-md transition-all duration-150 cursor-pointer whitespace-nowrap"
+                >
+                  <span>{t.hero.bookService}</span>
+                  <ArrowRight
+                    className={`w-4 h-4 transition-transform duration-150 ${
+                      dir === 'rtl'
+                        ? 'rotate-180 group-hover:-translate-x-0.5'
+                        : 'group-hover:translate-x-0.5'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              )}
 
-              <button
-                type="button"
-                onClick={onOpenPortal}
-                className="group inline-flex items-center gap-1.5 px-4 py-3 text-sm font-semibold text-[#0B1F3A] hover:text-[#EA580C] bg-slate-100/80 hover:bg-orange-50/70 rounded-xl transition-colors duration-150 cursor-pointer whitespace-nowrap"
-              >
-                <span>{t.hero.exploreDashboards}</span>
-                <ArrowRight
-                  className={`w-4 h-4 transition-transform duration-150 ${
-                    dir === 'rtl'
-                      ? 'rotate-180 group-hover:-translate-x-0.5'
-                      : 'group-hover:translate-x-0.5'
-                  }`}
-                  aria-hidden="true"
-                />
-              </button>
+              {canAcceptJob && (
+                <button
+                  type="button"
+                  onClick={onOpenAcceptJob}
+                  className="group inline-flex items-center gap-1.5 px-5 py-3.5 text-sm font-semibold text-white bg-[#0B1F3A] hover:bg-[#132D52] rounded-xl transition-colors duration-150 cursor-pointer whitespace-nowrap"
+                >
+                  <span>{t.hero.acceptJobBtn}</span>
+                  <ArrowRight
+                    className={`w-4 h-4 transition-transform duration-150 ${
+                      dir === 'rtl'
+                        ? 'rotate-180 group-hover:-translate-x-0.5'
+                        : 'group-hover:translate-x-0.5'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              )}
+
+              {!currentUser ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={onOpenSignIn}
+                    className="inline-flex items-center gap-1.5 px-4 py-3.5 text-sm font-semibold text-[#0B1F3A] hover:text-[#EA580C] bg-slate-100 hover:bg-orange-50/80 border border-slate-200 hover:border-orange-200 rounded-xl transition-colors duration-150 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>{t.auth.signInNav}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenCreateAccount}
+                    className="inline-flex items-center gap-1.5 px-4 py-3.5 text-sm font-semibold text-[#0B1F3A] bg-white hover:bg-slate-50 border border-slate-300 rounded-xl transition-colors duration-150 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>{t.auth.createAccountNav}</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={onOpenDashboard}
+                    className="group inline-flex items-center gap-1.5 px-5 py-3.5 text-sm font-semibold text-white bg-[#0B1F3A] hover:bg-[#132D52] rounded-xl transition-colors duration-150 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>
+                      {t.portal.roles[currentUser.role].title} {t.portal.dashboardBreadcrumbSuffix}
+                    </span>
+                    <ArrowRight
+                      className={`w-4 h-4 transition-transform duration-150 ${
+                        dir === 'rtl'
+                          ? 'rotate-180 group-hover:-translate-x-0.5'
+                          : 'group-hover:translate-x-0.5'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    className="inline-flex items-center px-3.5 py-3.5 text-xs font-semibold text-slate-600 hover:text-red-700 bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-200 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {t.auth.logoutBtn}
+                  </button>
+                </>
+              )}
             </div>
 
-            <p className="text-xs text-slate-500 mt-4">{t.hero.demoNote}</p>
+            <p className="text-xs text-slate-500 mt-4">
+              {currentUser
+                ? `${t.auth.loggedInAsPrefix} ${currentUser.fullName} · ${t.portal.roles[currentUser.role].title} (${t.auth.demoAuthBadge}) · `
+                : ''}
+              {t.hero.demoNote}
+            </p>
           </motion.div>
 
           {/* Right Media Column */}
@@ -211,6 +278,7 @@ interface ServicesSectionProps {
   selectedCategory: 'All' | ServiceCategory;
   onSelectCategory: (cat: 'All' | ServiceCategory) => void;
   onBookService: (serviceId: string) => void;
+  canBook?: boolean;
 }
 
 const CATEGORIES: ('All' | ServiceCategory)[] = [
@@ -235,6 +303,7 @@ export function ServicesSection({
   selectedCategory,
   onSelectCategory,
   onBookService,
+  canBook = true,
 }: ServicesSectionProps) {
   const { t } = useLanguage();
   const q = searchQuery.trim().toLowerCase();
@@ -459,13 +528,19 @@ export function ServicesSection({
                       </div>
 
                       {service.available ? (
-                        <button
-                          type="button"
-                          onClick={() => onBookService(service.id)}
-                          className="px-4 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] rounded-lg shadow-2xs transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
-                        >
-                          {t.servicesSection.bookNow}
-                        </button>
+                        canBook ? (
+                          <button
+                            type="button"
+                            onClick={() => onBookService(service.id)}
+                            className="px-4 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] rounded-lg shadow-2xs transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                          >
+                            {t.servicesSection.bookNow}
+                          </button>
+                        ) : (
+                          <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md whitespace-nowrap">
+                            {t.portal.adminDash.activeBtn}
+                          </span>
+                        )
                       ) : (
                         <span className="text-xs font-medium text-slate-400 whitespace-nowrap">
                           {t.servicesSection.pausedLabel}
@@ -526,7 +601,13 @@ export function HowItWorksSection() {
 }
 
 /* ---------------- WHY CHOOSE SANAD + TESTIMONIALS ---------------- */
-export function WhyAndTestimonialsSection({ onOpenBooking }: { onOpenBooking: () => void }) {
+export function WhyAndTestimonialsSection({
+  onOpenBooking,
+  canBook = true,
+}: {
+  onOpenBooking: () => void;
+  canBook?: boolean;
+}) {
   const { t, dir } = useLanguage();
 
   const pillarIcons = [
@@ -553,21 +634,23 @@ export function WhyAndTestimonialsSection({ onOpenBooking }: { onOpenBooking: ()
                 <p className="text-sm text-slate-300 leading-relaxed mt-3">
                   {t.whyAndTestimonials.whyDesc}
                 </p>
-                <button
-                  type="button"
-                  onClick={onOpenBooking}
-                  className="group mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] rounded-lg transition-all duration-150 cursor-pointer"
-                >
-                  <span>{t.whyAndTestimonials.scheduleVisit}</span>
-                  <ArrowRight
-                    className={`w-4 h-4 transition-transform duration-150 ${
-                      dir === 'rtl'
-                        ? 'rotate-180 group-hover:-translate-x-0.5'
-                        : 'group-hover:translate-x-0.5'
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
+                {canBook && (
+                  <button
+                    type="button"
+                    onClick={onOpenBooking}
+                    className="group mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] rounded-lg transition-all duration-150 cursor-pointer"
+                  >
+                    <span>{t.whyAndTestimonials.scheduleVisit}</span>
+                    <ArrowRight
+                      className={`w-4 h-4 transition-transform duration-150 ${
+                        dir === 'rtl'
+                          ? 'rotate-180 group-hover:-translate-x-0.5'
+                          : 'group-hover:translate-x-0.5'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                )}
               </div>
 
               <div className="aspect-16/9 rounded-xl overflow-hidden border border-white/10 bg-[#132D52]">
@@ -659,13 +742,19 @@ export function WhyAndTestimonialsSection({ onOpenBooking }: { onOpenBooking: ()
 export function ContactAndFooterSection({
   onOpenBooking,
   onOpenPortal,
+  onOpenSignIn,
+  onOpenCreateAccount,
   onNavigateSection,
   onSubmitSupportRequest,
+  canBook = true,
 }: {
   onOpenBooking: () => void;
   onOpenPortal: () => void;
+  onOpenSignIn?: () => void;
+  onOpenCreateAccount?: () => void;
   onNavigateSection: (sectionId: string) => void;
   onSubmitSupportRequest: (payload: { name: string; email: string; message: string }) => void;
+  canBook?: boolean;
 }) {
   const { t } = useLanguage();
   const [name, setName] = useState('');
@@ -926,18 +1015,42 @@ export function ContactAndFooterSection({
                     onClick={onOpenPortal}
                     className="hover:text-white transition-colors cursor-pointer"
                   >
-                    {t.nav.demoPortal}
+                    {t.nav.dashboard}
                   </button>
                 </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={onOpenBooking}
-                    className="text-orange-400 hover:text-orange-300 font-semibold transition-colors cursor-pointer"
-                  >
-                    {t.nav.bookService}
-                  </button>
-                </li>
+                {onOpenSignIn && (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={onOpenSignIn}
+                      className="hover:text-white transition-colors cursor-pointer"
+                    >
+                      {t.auth.signInNav}
+                    </button>
+                  </li>
+                )}
+                {onOpenCreateAccount && (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={onOpenCreateAccount}
+                      className="hover:text-white transition-colors cursor-pointer"
+                    >
+                      {t.auth.createAccountNav}
+                    </button>
+                  </li>
+                )}
+                {canBook && (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={onOpenBooking}
+                      className="text-orange-400 hover:text-orange-300 font-semibold transition-colors cursor-pointer"
+                    >
+                      {t.nav.bookService}
+                    </button>
+                  </li>
+                )}
               </ul>
             </div>
 

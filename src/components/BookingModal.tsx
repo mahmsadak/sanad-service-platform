@@ -10,6 +10,7 @@ import {
   Copy,
   Home,
   MapPin,
+  ShieldAlert,
   Trees,
   X,
 } from 'lucide-react';
@@ -27,7 +28,8 @@ import {
   getTranslatedCategory,
   getTranslatedPropertyLabel,
 } from '../i18n/translations';
-import { BookingRecord, PropertyType, ServiceItem } from '../types/sanad';
+import { hasPermission } from '../services/rbac';
+import { AuthSession, BookingRecord, PropertyType, ServiceItem } from '../types/sanad';
 import { ServiceIcon } from './ServiceIcon';
 
 interface BookingModalProps {
@@ -36,6 +38,9 @@ interface BookingModalProps {
   services: ServiceItem[];
   existingBookingIds: string[];
   initialServiceId?: string;
+  currentUser: AuthSession | null;
+  onOpenAuth: () => void;
+  onLogoutAndSwitch: () => void;
   onBookingCreated: (booking: BookingRecord) => void;
   onViewBookings: () => void;
   onOpenPortal: () => void;
@@ -86,6 +91,9 @@ export function BookingModal({
   services,
   existingBookingIds,
   initialServiceId,
+  currentUser,
+  onOpenAuth,
+  onLogoutAndSwitch,
   onBookingCreated,
   onViewBookings,
   onOpenPortal,
@@ -109,6 +117,9 @@ export function BookingModal({
   const [confirmedBooking, setConfirmedBooking] = useState<BookingRecord | null>(null);
   const [copiedId, setCopiedId] = useState(false);
 
+  const isBookingRestricted =
+    !currentUser || !hasPermission(currentUser.role, 'booking:create');
+
   useEffect(() => {
     if (isOpen) {
       setStep('form');
@@ -120,8 +131,12 @@ export function BookingModal({
       } else if (!serviceId && fallbackServiceId) {
         setServiceId(fallbackServiceId);
       }
+      if (currentUser?.role === 'customer') {
+        setCustomerName((prev) => prev || currentUser.fullName);
+        setContactNumber((prev) => prev || currentUser.phone);
+      }
     }
-  }, [isOpen, initialServiceId, fallbackServiceId, serviceId]);
+  }, [isOpen, initialServiceId, fallbackServiceId, serviceId, currentUser]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -207,6 +222,7 @@ export function BookingModal({
 
   const handleReviewSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (isBookingRestricted) return;
     const errors = validateForm();
     setFieldErrors(errors);
 
@@ -218,7 +234,7 @@ export function BookingModal({
   };
 
   const handleConfirmBooking = () => {
-    if (!selectedService) return;
+    if (!selectedService || isBookingRestricted) return;
 
     const cleanedPhone = normalizeIndianPhone(contactNumber);
     const trimmedPrimary = primaryAddress.trim();
@@ -237,6 +253,8 @@ export function BookingModal({
       propertyType,
       preferredDate,
       preferredTime,
+      customerId: currentUser?.role === 'customer' ? currentUser.userId : undefined,
+      customerEmail: currentUser?.role === 'customer' ? currentUser.email : undefined,
       customerName: customerName.trim(),
       contactNumber: cleanedPhone,
       address: combinedAddress,
@@ -612,6 +630,88 @@ export function BookingModal({
           /* STEP 1: BOOKING FORM */
           <form onSubmit={handleReviewSubmit} noValidate className="grid grid-cols-1 lg:grid-cols-12">
             <div className="lg:col-span-8 p-5 sm:p-6 space-y-5 max-h-[72vh] overflow-y-auto">
+              {/* Role & RBAC Status Banner */}
+              {!currentUser ? (
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold text-[#0B1F3A]">
+                      {t.bookingModal.chooseRolePromptTitle}
+                    </p>
+                    <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                      {t.bookingModal.chooseRolePromptDesc}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onOpenAuth}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#0B1F3A] hover:bg-[#EA580C] rounded-lg transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                  >
+                    <span>
+                      {t.auth.signInNav} / {t.bookingModal.chooseRoleBtn}
+                    </span>
+                    <ArrowRight
+                      className={`w-3.5 h-3.5 ${dir === 'rtl' ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+              ) : isBookingRestricted ? (
+                <div
+                  role="alert"
+                  className="p-4 rounded-xl bg-red-50 border border-red-200 space-y-3 text-xs"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <ShieldAlert className="w-5 h-5 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <p className="font-bold text-red-900">{t.auth.rbac.bookingRestrictedTitle}</p>
+                      <p className="text-red-800 mt-0.5 leading-relaxed">
+                        {t.auth.rbac.bookingRestrictedDesc}
+                      </p>
+                      <p className="text-red-700 mt-1">
+                        {t.auth.rbac.currentRoleLabel}{' '}
+                        <strong>{t.portal.roles[currentUser.role].title}</strong> ({currentUser.fullName})
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={onLogoutAndSwitch}
+                      className="px-3.5 py-2 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg transition-colors cursor-pointer"
+                    >
+                      {t.auth.rbac.logoutSwitchBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleResetAndClose();
+                        onOpenPortal();
+                      }}
+                      className="px-3.5 py-2 text-xs font-semibold text-[#0B1F3A] bg-white border border-slate-300 hover:border-[#0B1F3A] rounded-lg transition-colors cursor-pointer"
+                    >
+                      {t.auth.rbac.goToMyDashBtn}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="px-3.5 py-2.5 rounded-xl bg-orange-50/70 border border-orange-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[#0B1F3A]">
+                    <span className="font-semibold">{t.bookingModal.activeDemoRolePrefix}</span>{' '}
+                    <strong className="text-[#EA580C]">
+                      {t.portal.roles[currentUser.role].title}
+                    </strong>{' '}
+                    ({currentUser.fullName} · {t.auth.demoAuthBadge})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onLogoutAndSwitch}
+                    className="font-semibold text-[#0B1F3A] hover:text-[#EA580C] underline underline-offset-2 cursor-pointer"
+                  >
+                    {t.auth.logoutBtn}
+                  </button>
+                </div>
+              )}
+
               {errorCount > 0 && (
                 <div
                   role="alert"
@@ -985,7 +1085,8 @@ export function BookingModal({
               <div className="space-y-2.5">
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] rounded-lg shadow-xs transition-all cursor-pointer"
+                  disabled={isBookingRestricted}
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all cursor-pointer"
                 >
                   <span>{t.bookingModal.reviewBtn}</span>
                   <ArrowRight

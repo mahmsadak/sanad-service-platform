@@ -10,6 +10,13 @@ export type BookingStatus =
 
 export type DemoRole = 'customer' | 'professional' | 'admin';
 
+export type SelfRegisterRole = 'customer' | 'professional';
+
+export type PendingAction =
+  | { type: 'book'; serviceId?: string }
+  | { type: 'accept_job' }
+  | { type: 'dashboard'; role?: DemoRole };
+
 export type ServiceCategory =
   | 'Electrical & Plumbing'
   | 'Cooling & Appliances'
@@ -50,6 +57,8 @@ export interface BookingRecord {
   propertyType: PropertyType;
   preferredDate: string;
   preferredTime: string;
+  customerId?: string;
+  customerEmail?: string;
   customerName: string;
   contactNumber: string;
   address: string;
@@ -100,6 +109,30 @@ export interface SupportRequest {
   status: 'Open' | 'Resolved';
   createdAt: string;
   isDemoSample?: boolean;
+}
+
+export type AccountStatus = 'active' | 'suspended';
+
+export interface DemoUserAccount {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  role: DemoRole;
+  status: AccountStatus;
+  passwordHash: string;
+  createdAt: string;
+  isDemoSample?: boolean;
+}
+
+export interface AuthSession {
+  userId: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  role: DemoRole;
+  provider: 'local-demo' | 'firebase' | 'supabase';
+  issuedAt: string;
 }
 
 export interface DemoSession {

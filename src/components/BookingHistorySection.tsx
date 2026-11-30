@@ -7,11 +7,13 @@ import {
   getTranslatedPropertyLabel,
   getTranslatedStatus,
 } from '../i18n/translations';
-import { BookingRecord, BookingStatus } from '../types/sanad';
+import { canCustomerCancelBooking } from '../services/rbac';
+import { AuthSession, BookingRecord, BookingStatus } from '../types/sanad';
 import { BookingProgressBar, StatusLabel } from './StatusLabel';
 
 interface BookingHistorySectionProps {
   bookings: BookingRecord[];
+  currentUser: AuthSession | null;
   onCancelBooking: (bookingId: string) => void;
   onOpenBooking: () => void;
   onOpenPortal: () => void;
@@ -29,6 +31,7 @@ const STATUS_FILTERS: ('All' | BookingStatus)[] = [
 
 export function BookingHistorySection({
   bookings,
+  currentUser,
   onCancelBooking,
   onOpenBooking,
   onOpenPortal,
@@ -38,6 +41,7 @@ export function BookingHistorySection({
   const [query, setQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [pendingCancelId, setPendingCancelId] = useState<string | null>(null);
+  const canBook = !currentUser || currentUser.role === 'customer';
 
   const hasActiveFilter = statusFilter !== 'All' || query.trim().length > 0;
 
@@ -85,13 +89,15 @@ export function BookingHistorySection({
             >
               {t.bookingsSection.openDashboards}
             </button>
-            <button
-              type="button"
-              onClick={onOpenBooking}
-              className="px-4 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] rounded-lg shadow-2xs transition-all whitespace-nowrap cursor-pointer"
-            >
-              {t.bookingsSection.newBooking}
-            </button>
+            {canBook && (
+              <button
+                type="button"
+                onClick={onOpenBooking}
+                className="px-4 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] rounded-lg shadow-2xs transition-all whitespace-nowrap cursor-pointer"
+              >
+                {t.bookingsSection.newBooking}
+              </button>
+            )}
           </div>
         </div>
 
@@ -176,23 +182,28 @@ export function BookingHistorySection({
                   {t.bookingsSection.clearFiltersBtn}
                 </button>
               )}
-              <button
-                type="button"
-                onClick={onOpenBooking}
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] rounded-lg transition-all cursor-pointer"
-              >
-                {t.bookingsSection.bookServiceBtn}
-              </button>
+              {canBook && (
+                <button
+                  type="button"
+                  onClick={onOpenBooking}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] rounded-lg transition-all cursor-pointer"
+                >
+                  {t.bookingsSection.bookServiceBtn}
+                </button>
+              )}
             </div>
           </div>
         ) : (
           <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden divide-y divide-slate-200 shadow-2xs">
             {filteredBookings.map((booking) => {
               const isExpanded = expandedId === booking.id;
-              const isEligibleForCancel =
+              const isCancellableStatus =
                 booking.status === 'Requested' ||
                 booking.status === 'Assigned' ||
                 booking.status === 'Accepted';
+              const isEligibleForCancel = currentUser
+                ? canCustomerCancelBooking(currentUser, booking)
+                : false;
               const isConfirmingCancel = pendingCancelId === booking.id;
               const localizedServiceName = getServiceTranslation(
                 booking.serviceId,
@@ -275,6 +286,12 @@ export function BookingHistorySection({
                             <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>{t.bookingsSection.cancelBtn}</span>
                           </button>
+                        )}
+
+                        {!isEligibleForCancel && isCancellableStatus && (
+                          <span className="text-[11px] text-slate-400 whitespace-nowrap">
+                            {t.auth.rbac.cancelRestrictedHint}
+                          </span>
                         )}
 
                         {isEligibleForCancel && isConfirmingCancel && (

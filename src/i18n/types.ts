@@ -29,6 +29,7 @@ export interface TranslationDict {
     howItWorks: string;
     bookings: string;
     demoPortal: string;
+    dashboard: string;
     contact: string;
     bookService: string;
     languageLabel: string;
@@ -42,7 +43,9 @@ export interface TranslationDict {
     searchPlaceholder: string;
     findService: string;
     bookService: string;
+    acceptJobBtn: string;
     exploreDashboards: string;
+    chooseRoleBtn: string;
     demoNote: string;
     imageCaptionSub: string;
     imageCaptionTitle: string;
@@ -205,6 +208,11 @@ export interface TranslationDict {
     step1Label: string;
     step2Label: string;
     step3Label: string;
+    chooseRolePromptTitle: string;
+    chooseRolePromptDesc: string;
+    chooseRoleBtn: string;
+    activeDemoRolePrefix: string;
+    changeRoleBtn: string;
   };
   contactAndFooter: {
     eyebrow: string;
@@ -249,8 +257,11 @@ export interface TranslationDict {
     optionalNameLabel: string;
     optionalNamePlaceholder: string;
     demoPersonaTag: string;
+    demoOnlyBadge: string;
     sampleProfilePrefix: string;
     openRoleBtnPrefix: string;
+    continueBtn: string;
+    returnToDashBtn: string;
     roles: Record<
       'customer' | 'professional' | 'admin',
       {
@@ -301,6 +312,34 @@ export interface TranslationDict {
       submitReviewBtn: string;
       reviewSavedToast: string;
       cancelledToast: string;
+      sidebarTabs: {
+        overview: string;
+        book: string;
+        bookings: string;
+        tracking: string;
+        history: string;
+        reviewsSupport: string;
+        profile: string;
+      };
+      bookSectionTitle: string;
+      bookSectionDesc: string;
+      openBookingFormBtn: string;
+      trackingTitle: string;
+      trackingDesc: string;
+      trackingEmptyMsg: string;
+      historySectionTitle: string;
+      historyEmptyMsg: string;
+      reviewsSectionTitle: string;
+      reviewsEmptyMsg: string;
+      supportSectionTitle: string;
+      supportSectionDesc: string;
+      supportMsgPlaceholder: string;
+      supportSendBtn: string;
+      supportSentToast: string;
+      mySupportTicketsTitle: string;
+      noSupportTicketsMsg: string;
+      profileSectionTitle: string;
+      profileSectionDesc: string;
     };
     proDash: {
       profileTag: string;
@@ -336,12 +375,33 @@ export interface TranslationDict {
       customerReviewPrefix: string;
       noteSavedToast: string;
       statusUpdatedToast: string;
+      sidebarTabs: {
+        overview: string;
+        requests: string;
+        active: string;
+        completed: string;
+        earnings: string;
+        profile: string;
+      };
+      earningsSectionTitle: string;
+      earningsSectionDesc: string;
+      ratingsListTitle: string;
+      noRatingsMsg: string;
+      avgRatingLabel: string;
+      completedCountLabel: string;
+      profileSectionTitle: string;
+      profileSectionDesc: string;
+      specialtyLabel: string;
+      zoneLabel: string;
+      experienceLabel: string;
     };
     adminDash: {
       consoleTagPrefix: string;
       title: string;
       tabs: {
         overview: string;
+        customers: string;
+        professionals: string;
         bookings: string;
         directory: string;
         reviewsSupport: string;
@@ -408,6 +468,84 @@ export interface TranslationDict {
       clearFiltersBtn: string;
       chartCategoryTitle: string;
       chartCategoryDesc: string;
+      customerAccountsTitle: string;
+      customerAccountsDesc: string;
+      professionalAccountsTitle: string;
+      professionalAccountsDesc: string;
+    };
+  };
+  auth: {
+    signInNav: string;
+    createAccountNav: string;
+    logoutBtn: string;
+    loggedInAsPrefix: string;
+    demoAuthBadge: string;
+    demoPrototypeLabel: string;
+    demoAuthBannerTitle: string;
+    demoAuthBannerDesc: string;
+    securityArchTitle: string;
+    securityArchDesc: string;
+    loginTab: string;
+    registerTab: string;
+    loginTitle: string;
+    loginSubtitle: string;
+    registerTitle: string;
+    registerSubtitle: string;
+    fullNameLabel: string;
+    fullNamePlaceholder: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    phoneLabel: string;
+    phonePlaceholder: string;
+    roleLabel: string;
+    adminNoSelfSignupNote: string;
+    passwordLabel: string;
+    passwordPlaceholder: string;
+    confirmPasswordLabel: string;
+    confirmPasswordPlaceholder: string;
+    signInBtn: string;
+    registerBtn: string;
+    switchToCreateAccount: string;
+    switchToSignIn: string;
+    pendingActionBook: string;
+    pendingActionJob: string;
+    pendingActionDash: string;
+    quickDemoTitle: string;
+    quickDemoDesc: string;
+    fillCredentialsBtn: string;
+    openRoleDashBtn: string;
+    demoPasscodeLabel: string;
+    errors: {
+      INVALID_EMAIL: string;
+      INVALID_PASSWORD: string;
+      INVALID_NAME: string;
+      INVALID_PHONE: string;
+      PASSWORD_MISMATCH: string;
+      EMAIL_EXISTS: string;
+      INVALID_CREDENTIALS: string;
+      ACCOUNT_SUSPENDED: string;
+      ADMIN_SIGNUP_BLOCKED: string;
+    };
+    rbac: {
+      accessDeniedTitle: string;
+      accessDeniedDesc: string;
+      currentRoleLabel: string;
+      requiredRoleLabel: string;
+      goToMyDashBtn: string;
+      logoutSwitchBtn: string;
+      bookingRestrictedTitle: string;
+      bookingRestrictedDesc: string;
+      cancelRestrictedHint: string;
+      usersTabTitle: string;
+      usersSectionTitle: string;
+      usersSectionDesc: string;
+      statusActive: string;
+      statusSuspended: string;
+      suspendBtn: string;
+      activateBtn: string;
+      selfAccountNote: string;
+      userUpdatedToast: string;
+      loggedOutToast: string;
     };
   };
 }
